@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VRアトラクション予約サイト</title>
+  <title>2年1組アトラクション予約</title>
   <style>
-    /* 全体デザイン */
     body {
       font-family: "Helvetica Neue", Arial, sans-serif;
       background-color: #f4f6f8;
@@ -23,12 +22,27 @@
       padding: 24px;
       border-radius: 12px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    /* 管理者切り替えボタン（右上） */
+    .admin-switch-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 4px;
+      cursor: pointer;
     }
 
     h1, h2 {
       text-align: center;
       color: #1a1a1a;
-      margin-top: 0;
+      margin-top: 10px;
     }
 
     /* フォームパーツ */
@@ -42,7 +56,7 @@
       margin-bottom: 6px;
     }
 
-    input[type="text"], select {
+    input[type="text"], input[type="password"], select {
       width: 100%;
       padding: 10px;
       font-size: 1rem;
@@ -51,7 +65,7 @@
       box-sizing: border-box;
     }
 
-    /* 学籍番号の補足説明（修正箇所） */
+    /* 学籍番号の補足説明 */
     .help-text {
       display: block;
       color: #666666;
@@ -60,7 +74,7 @@
       line-height: 1.4;
     }
 
-    button {
+    .submit-btn {
       width: 100%;
       background-color: #007bff;
       color: white;
@@ -70,20 +84,21 @@
       font-weight: bold;
       border-radius: 6px;
       cursor: pointer;
-      transition: background-color 0.2s;
     }
 
-    button:hover {
+    .submit-btn:hover {
       background-color: #0056b3;
     }
 
-    /* 完了画面（初期状態は非表示） */
-    #completion-screen {
+    /* 画面切り替え制御 */
+    .screen {
       display: none;
-      text-align: center;
+    }
+    .screen.active {
+      display: block;
     }
 
-    /* スクリーンショット案内用の黄枠（修正箇所） */
+    /* スクリーンショット案内 */
     .screenshot-notice {
       background-color: #fff8e1;
       border-left: 4px solid #ffa000;
@@ -106,6 +121,7 @@
       padding: 16px;
       background: #f9f9f9;
       border-radius: 8px;
+      text-align: center;
     }
 
     .qr-area img {
@@ -118,24 +134,40 @@
       font-weight: bold;
       margin-top: 10px;
     }
+
+    /* 管理者テーブル */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
   </style>
 </head>
 <body>
 
 <div class="container">
+  <!-- 右上の管理者モード切り替えボタン -->
+  <button class="admin-switch-btn" onclick="toggleAdminView()">管理者</button>
 
-  <!-- ■ 入力フォーム画面 -->
-  <div id="form-screen">
-    <h1>VRアトラクション予約</h1>
+  <!-- ■ 1. 予約入力画面（ユーザー用） -->
+  <div id="user-form-screen" class="screen active">
+    <h1>2年1組アトラクション予約</h1>
     <form id="reservation-form">
       
-      <!-- 学籍番号入力欄 -->
       <div class="form-group">
         <label for="student-id">学籍番号</label>
         <input 
           type="text" 
           id="student-id" 
-          name="student_id" 
           placeholder="例：20101" 
           maxlength="5"
           required
@@ -145,18 +177,11 @@
         </small>
       </div>
 
-      <!-- お名前入力欄 -->
       <div class="form-group">
         <label for="student-name">お名前</label>
-        <input 
-          type="text" 
-          id="student-name" 
-          placeholder="例：山田 太郎" 
-          required
-        >
+        <input type="text" id="student-name" placeholder="例：山田 太郎" required>
       </div>
 
-      <!-- 時間帯選択 -->
       <div class="form-group">
         <label for="time-slot">希望時間帯</label>
         <select id="time-slot" required>
@@ -168,55 +193,135 @@
         </select>
       </div>
 
-      <button type="submit">予約を確定する</button>
+      <button type="submit" class="submit-btn">予約を確定する</button>
     </form>
   </div>
 
-
-  <!-- ■ 予約完了画面 -->
-  <div id="completion-screen">
+  <!-- ■ 2. 予約完了画面（QRコード表示） -->
+  <div id="completion-screen" class="screen">
     <h2>予約が完了しました！</h2>
     
-    <!-- スクリーンショット推奨メッセージ -->
     <div class="screenshot-notice">
       <p>💡 <strong>お願い・おすすめ</strong></p>
       <p>当日は受付で下のQRコードを使用します。<br>
       電波状況に備えて、<strong>この画面のスクリーンショットを保存</strong>しておいてください！</p>
     </div>
 
-    <!-- QRコード・予約番号表示エリア -->
     <div class="qr-area">
-      <img id="qr-image" src="" alt="予約確認用QRコード">
+      <img id="qr-image" src="" alt="予約用QRコード">
       <p class="reservation-number" id="display-id"></p>
       <p id="display-info" style="font-size:0.9rem; color:#555;"></p>
+    </div>
+    
+    <button class="submit-btn" style="margin-top:20px; background:#6c757d;" onclick="showScreen('user-form-screen')">トップに戻る</button>
+  </div>
+
+  <!-- ■ 3. 管理者ログイン／データ確認画面 -->
+  <div id="admin-screen" class="screen">
+    <h2>管理者用ページ</h2>
+    
+    <!-- 簡易認証フォーム -->
+    <div id="admin-login">
+      <div class="form-group">
+        <label>パスワード</label>
+        <input type="password" id="admin-pass" placeholder="パスワードを入力">
+      </div>
+      <button class="submit-btn" onclick="loginAdmin()">ログイン</button>
+    </div>
+
+    <!-- 予約データ一覧（ログイン後表示） -->
+    <div id="admin-data" style="display: none;">
+      <h3>予約一覧データ</h3>
+      <table id="reservation-table">
+        <thead>
+          <tr>
+            <th>学籍番号</th>
+            <th>名前</th>
+            <th>時間帯</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- JavaScriptで動的に追加されます -->
+        </tbody>
+      </table>
+      <button class="submit-btn" style="margin-top:20px; background:#dc3545;" onclick="logoutAdmin()">ログアウト</button>
     </div>
   </div>
 
 </div>
 
 <script>
-  // フォーム送信時の処理
-  document.getElementById('reservation-form').addEventListener('submit', function(e) {
-    e.preventDefault(); // ページリロードを防ぐ
+  // 簡易データベース（メモリ保存）
+  let reservations = [];
 
-    // 入力値の取得
+  // 画面切り替え関数
+  function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+  }
+
+  // 右上ボタンで管理者画面へ
+  function toggleAdminView() {
+    showScreen('admin-screen');
+  }
+
+  // 予約フォーム送信処理
+  document.getElementById('reservation-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+
     const studentId = document.getElementById('student-id').value;
     const studentName = document.getElementById('student-name').value;
     const timeSlot = document.getElementById('time-slot').value;
 
-    // QRコード生成用のダミーAPI（学籍番号＋時間帯でQRコード用URLを作成）
-    const qrData = encodeURIComponent(`ID:${studentId}_NAME:${studentName}_TIME:${timeSlot}`);
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${qrData}`;
+    // データを保存
+    reservations.push({ id: studentId, name: studentName, time: timeSlot });
 
-    // 完了画面にデータをセット
-    document.getElementById('qr-image').src = qrUrl;
+    // QRコード生成
+    const qrData = encodeURIComponent(`ID:${studentId}_NAME:${studentName}_TIME:${timeSlot}`);
+    document.getElementById('qr-image').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${qrData}`;
     document.getElementById('display-id').textContent = `学籍番号: ${studentId}`;
     document.getElementById('display-info').textContent = `${studentName} 様 / ${timeSlot}`;
 
-    // 画面の切り替え
-    document.getElementById('form-screen').style.display = 'none';
-    document.getElementById('completion-screen').style.display = 'block';
+    // フォームリセット＆完了画面へ
+    this.reset();
+    showScreen('completion-screen');
   });
+
+  // 管理者ログイン（初期パスワード：admin123）
+  function loginAdmin() {
+    const pass = document.getElementById('admin-pass').value;
+    if (pass === "admin123") {
+      document.getElementById('admin-login').style.display = 'none';
+      document.getElementById('admin-data').style.display = 'block';
+      updateAdminTable();
+    } else {
+      alert("パスワードが違います");
+    }
+  }
+
+  function logoutAdmin() {
+    document.getElementById('admin-pass').value = '';
+    document.getElementById('admin-login').style.display = 'block';
+    document.getElementById('admin-data').style.display = 'none';
+    showScreen('user-form-screen');
+  }
+
+  // 管理者テーブル更新
+  function updateAdminTable() {
+    const tbody = document.querySelector('#reservation-table tbody');
+    tbody.innerHTML = '';
+    
+    if(reservations.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">予約データがありません</td></tr>';
+      return;
+    }
+
+    reservations.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.id}</td><td>${r.name}</td><td>${r.time}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
 </script>
 
 </body>
