@@ -3,742 +3,221 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VRアトラクション 整理券予約</title>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-  
-  <!-- QRコード生成 & 読み取りライブラリ -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-
+  <title>VRアトラクション予約サイト</title>
   <style>
-    :root {
-      --bg-main: #f8fafc;
-      --card-bg: #ffffff;
-      --text-main: #0f172a;
-      --text-sub: #64748b;
-      --text-muted: #94a3b8;
-      
-      --primary: #1e293b;
-      --primary-hover: #334155;
-      --accent: #059669;
-      --accent-hover: #047857;
-      
-      --border: #e2e8f0;
-      --border-light: #f1f5f9;
-      
-      --badge-green-bg: #ecfdf5;
-      --badge-green-text: #047857;
-      --badge-amber-bg: #fffbebfb;
-      --badge-amber-text: #b45309;
-      --badge-gray-bg: #f1f5f9;
-      --badge-gray-text: #64748b;
-      
-      --danger: #ef4444;
-      --danger-hover: #dc2626;
-    }
-
-    * { box-sizing: border-box; }
+    /* 全体デザイン */
     body {
-      font-family: 'Noto Sans JP', sans-serif;
-      background-color: var(--bg-main);
-      color: var(--text-main);
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      background-color: #f4f6f8;
+      color: #333;
       margin: 0;
-      padding: 0;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ヘッダー */
-    header {
-      background-color: var(--card-bg);
-      border-bottom: 1px solid var(--border);
-      padding: 24px 16px;
-      text-align: center;
-    }
-    header h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text-main);
-      letter-spacing: 0.02em;
-    }
-    header p {
-      margin: 4px 0 0;
-      font-size: 12px;
-      color: var(--text-sub);
-    }
-
-    /* メインレイアウト */
-    .container {
-      max-width: 440px;
-      margin: 0 auto;
-      padding: 24px 16px 48px;
-    }
-
-    /* カード・ボックス */
-    .card {
-      background: var(--card-bg);
-      border-radius: 12px;
-      padding: 24px 20px;
-      margin-bottom: 20px;
-      border: 1px solid var(--border);
-      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
-    }
-
-    .section-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin-top: 0;
-      margin-bottom: 20px;
-      text-align: center;
-      color: var(--text-main);
-    }
-
-    /* ボタン */
-    .btn {
-      display: block;
-      width: 100%;
-      padding: 12px 16px;
-      margin-bottom: 10px;
-      background-color: var(--primary);
-      color: #ffffff;
-      border: 1px solid var(--primary);
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s ease;
-      text-decoration: none;
-    }
-    .btn:hover { background-color: var(--primary-hover); border-color: var(--primary-hover); }
-    .btn:active { transform: scale(0.99); }
-    
-    .btn-accent {
-      background-color: var(--accent);
-      border-color: var(--accent);
-    }
-    .btn-accent:hover {
-      background-color: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background-color: #ffffff;
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-    .btn-secondary:hover {
-      background-color: var(--border-light);
-    }
-
-    .btn-danger {
-      background-color: #ffffff;
-      color: var(--danger);
-      border: 1px solid #fca5a5;
-    }
-    .btn-danger:hover {
-      background-color: #fef2f2;
-    }
-
-    .btn:disabled {
-      background-color: #f1f5f9 !important;
-      border-color: var(--border) !important;
-      color: var(--text-muted) !important;
-      cursor: not-allowed;
-    }
-
-    /* フォーム要素 */
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--text-main);
-    }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      margin-bottom: 16px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 14px;
-      color: var(--text-main);
-      background-color: #ffffff;
-      transition: border-color 0.15s;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-
-    /* タブ切り替え */
-    .tab {
-      display: flex;
-      background-color: #f1f5f9;
-      padding: 3px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-    }
-    .tab button {
-      flex: 1;
-      padding: 8px 12px;
-      border: none;
-      background: transparent;
-      color: var(--text-sub);
-      font-weight: 500;
-      font-size: 13px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .tab button.active {
-      background-color: #ffffff;
-      color: var(--text-main);
-      font-weight: 700;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-    }
-
-    /* 時間枠リスト */
-    .slot-card {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #ffffff;
-      padding: 14px 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      margin-bottom: 10px;
-    }
-    .slot-card.full {
-      background: #f8fafc;
-    }
-    .slot-time {
-      font-weight: 700;
-      font-size: 14px;
-      color: var(--text-main);
-    }
-
-    /* 残枠バッジ */
-    .badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 12px;
-      display: inline-block;
-      margin-top: 3px;
-    }
-    .badge-success { background-color: var(--badge-green-bg); color: var(--badge-green-text); }
-    .badge-warning { background-color: var(--badge-amber-bg); color: var(--badge-amber-text); }
-    .badge-full { background-color: var(--badge-gray-bg); color: var(--badge-gray-text); }
-
-    /* チケットスタイル */
-    .ticket-box {
-      border: 1px solid var(--border);
-      background-color: #f8fafc;
-      border-radius: 8px;
       padding: 20px;
-      margin-bottom: 20px;
-      text-align: center;
-    }
-    .ticket-id {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--primary);
-      letter-spacing: 0.05em;
-      margin: 8px 0;
-    }
-    
-    /* QRコードコンテナ */
-    #qrcode {
       display: flex;
       justify-content: center;
-      margin: 16px 0;
     }
-    #qrcode img {
-      padding: 8px;
-      background: #fff;
-      border: 1px solid var(--border);
+
+    .container {
+      background: #ffffff;
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: #1a1a1a;
+      margin-top: 0;
+    }
+
+    /* フォームパーツ */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 10px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+
+    /* 学籍番号の補足説明（修正箇所） */
+    .help-text {
+      display: block;
+      color: #666666;
+      font-size: 0.85rem;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    button {
+      width: 100%;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    /* 完了画面（初期状態は非表示） */
+    #completion-screen {
+      display: none;
+      text-align: center;
+    }
+
+    /* スクリーンショット案内用の黄枠（修正箇所） */
+    .screenshot-notice {
+      background-color: #fff8e1;
+      border-left: 4px solid #ffa000;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 20px 0;
+      color: #424242;
+      text-align: left;
+    }
+
+    .screenshot-notice p {
+      margin: 4px 0;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    /* QRコード表示エリア */
+    .qr-area {
+      margin-top: 20px;
+      padding: 16px;
+      background: #f9f9f9;
       border-radius: 8px;
     }
 
-    .ticket-info {
-      text-align: left;
-      margin-top: 16px;
-      font-size: 13px;
+    .qr-area img {
+      max-width: 180px;
+      height: auto;
     }
-    .ticket-info-item {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .ticket-info-item span { color: var(--text-sub); }
-    .ticket-info-item strong { color: var(--text-main); }
 
-    .hidden { display: none; }
+    .reservation-number {
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
 
-<header>
-  <h1>文化祭 VR体験整理券</h1>
-  <p>2人乗りVRライド アトラクション予約システム</p>
-</header>
-
 <div class="container">
 
-  <!-- トップ画面 -->
-  <div id="screen-top" class="card">
-    <h2 class="section-title">メニューを選択してください</h2>
-    <button class="btn btn-accent" onclick="showScreen('screen-slots')">日時を選んで予約する</button>
-    <button class="btn btn-secondary" onclick="showScreen('screen-login')">予約の確認・キャンセル</button>
-    
-    <div style="margin-top: 32px; border-top: 1px solid var(--border); padding-top: 16px;">
-      <button class="btn btn-secondary" style="font-size: 12px; color: var(--text-sub);" onclick="showScreen('screen-admin-login')">スタッフ専用（管理者）</button>
-    </div>
-  </div>
-
-  <!-- 時間枠選択画面 -->
-  <div id="screen-slots" class="hidden">
-    <div class="card">
-      <h2 class="section-title">予約日時を選択</h2>
-      <div class="tab">
-        <button id="tab-day1" class="active" onclick="switchDay('1日目')">1日目</button>
-        <button id="tab-day2" onclick="switchDay('2日目')">2日目</button>
-      </div>
-      <div id="slots-list">読み込み中...</div>
-    </div>
-    <button class="btn btn-secondary" onclick="showScreen('screen-top')">トップへ戻る</button>
-  </div>
-
-  <!-- 要項入力画面 -->
-  <div id="screen-form" class="hidden card">
-    <h2 class="section-title">予約情報の入力</h2>
-    <div style="background: #f1f5f9; padding: 12px; border-radius: 6px; margin-bottom: 20px; text-align: center;">
-      <span style="font-size: 11px; color: var(--text-sub); display: block;">選択した日時</span>
-      <div id="selected-slot-info" style="font-weight: 700; color: var(--text-main); font-size: 15px; margin-top: 2px;"></div>
-    </div>
-
-    <form id="booking-form" onsubmit="submitBooking(event)">
-      <label>お名前（代表者）</label>
-      <input type="text" id="input-name" required placeholder="例: 山田 太郎">
-
-      <label>学籍番号（または識別コード）</label>
-      <input type="text" id="input-student-id" required placeholder="例: 123456">
-
-      <label>利用人数</label>
-      <select id="input-count">
-        <option value="1">1名</option>
-        <option value="2">2名（ペア）</option>
-      </select>
-
-      <button type="submit" class="btn btn-accent" style="margin-top: 8px;">予約を確定する</button>
-      <button type="button" class="btn btn-secondary" onclick="showScreen('screen-slots')">時間枠選択に戻る</button>
-    </form>
-  </div>
-
-  <!-- 予約完了 / チケット表示画面 -->
-  <div id="screen-ticket" class="hidden card">
-    <h2 class="section-title">整理券チケット</h2>
-    <p style="font-size: 12px; text-align: center; color: var(--text-sub); margin-top: -14px; margin-bottom: 16px;">当日はこの画面をスタッフにご提示ください</p>
-    
-    <div class="ticket-box">
-      <span style="font-size: 11px; color: var(--text-sub);">予約番号</span>
-      <div class="ticket-id" id="ticket-id-display">VR-0000</div>
+  <!-- ■ 入力フォーム画面 -->
+  <div id="form-screen">
+    <h1>VRアトラクション予約</h1>
+    <form id="reservation-form">
       
-      <!-- QRコード表示エリア -->
-      <div id="qrcode"></div>
+      <!-- 学籍番号入力欄 -->
+      <div class="form-group">
+        <label for="student-id">学籍番号</label>
+        <input 
+          type="text" 
+          id="student-id" 
+          name="student_id" 
+          placeholder="例：20101" 
+          maxlength="5"
+          required
+        >
+        <small class="help-text">
+          ※5桁で入力してください（例：2年1組1番の場合 ➔ <strong>20101</strong>）
+        </small>
+      </div>
 
-      <div class="ticket-info" id="ticket-content"></div>
-    </div>
+      <!-- お名前入力欄 -->
+      <div class="form-group">
+        <label for="student-name">お名前</label>
+        <input 
+          type="text" 
+          id="student-name" 
+          placeholder="例：山田 太郎" 
+          required
+        >
+      </div>
 
-    <button class="btn btn-danger" id="cancel-btn" onclick="cancelBooking()">予約をキャンセルする</button>
-    <button class="btn btn-secondary" onclick="showScreen('screen-top')">トップへ戻る</button>
-  </div>
+      <!-- 時間帯選択 -->
+      <div class="form-group">
+        <label for="time-slot">希望時間帯</label>
+        <select id="time-slot" required>
+          <option value="">時間帯を選択してください</option>
+          <option value="10:00 - 10:30">10:00 - 10:30</option>
+          <option value="11:00 - 11:30">11:00 - 11:30</option>
+          <option value="13:00 - 13:30">13:00 - 13:30</option>
+          <option value="14:00 - 14:30">14:00 - 14:30</option>
+        </select>
+      </div>
 
-  <!-- 確認用ログイン画面 -->
-  <div id="screen-login" class="hidden card">
-    <h2 class="section-title">予約の確認・キャンセル</h2>
-    <p style="font-size: 12px; color: var(--text-sub); text-align: center; margin-top: -14px; margin-bottom: 20px;">予約時の情報をご入力ください</p>
-    
-    <form onsubmit="loginBooking(event)">
-      <label>学籍番号</label>
-      <input type="text" id="login-student-id" required placeholder="123456">
-
-      <label>予約番号</label>
-      <input type="text" id="login-booking-id" required placeholder="VR-1234">
-
-      <button type="submit" class="btn" style="margin-top: 8px;">チケットを表示</button>
-      <button type="button" class="btn btn-secondary" onclick="showScreen('screen-top')">戻る</button>
+      <button type="submit">予約を確定する</button>
     </form>
   </div>
 
-  <!-- 管理者用ログイン画面 -->
-  <div id="screen-admin-login" class="hidden card">
-    <h2 class="section-title">スタッフログイン</h2>
-    <form onsubmit="adminLogin(event)">
-      <label>管理者パスワード</label>
-      <input type="password" id="admin-password" required placeholder="パスワードを入力">
 
-      <button type="submit" class="btn" style="margin-top: 8px;">ログイン</button>
-      <button type="button" class="btn btn-secondary" onclick="showScreen('screen-top')">戻る</button>
-    </form>
-  </div>
-
-  <!-- 管理者画面 -->
-  <div id="screen-admin" class="hidden card">
-    <h2 class="section-title">受付管理ダッシュボード</h2>
+  <!-- ■ 予約完了画面 -->
+  <div id="completion-screen">
+    <h2>予約が完了しました！</h2>
     
-    <!-- QRスキャナー表示部分 -->
-    <div style="margin-bottom: 20px; border: 1px dashed var(--border); padding: 12px; border-radius: 8px; text-align: center;">
-      <button class="btn btn-accent" id="scan-toggle-btn" onclick="toggleScanner()" style="margin-bottom: 0;">📷 QRコードをスキャンして受付</button>
-      <div id="reader" style="width: 100%; margin-top: 12px;" class="hidden"></div>
+    <!-- スクリーンショット推奨メッセージ -->
+    <div class="screenshot-notice">
+      <p>💡 <strong>お願い・おすすめ</strong></p>
+      <p>当日は受付で下のQRコードを使用します。<br>
+      電波状況に備えて、<strong>この画面のスクリーンショットを保存</strong>しておいてください！</p>
     </div>
 
-    <div class="tab">
-      <button id="admin-tab-day1" class="active" onclick="switchAdminDay('1日目')">1日目</button>
-      <button id="admin-tab-day2" onclick="switchAdminDay('2日目')">2日目</button>
+    <!-- QRコード・予約番号表示エリア -->
+    <div class="qr-area">
+      <img id="qr-image" src="" alt="予約確認用QRコード">
+      <p class="reservation-number" id="display-id"></p>
+      <p id="display-info" style="font-size:0.9rem; color:#555;"></p>
     </div>
-    <div id="admin-list">読み込み中...</div>
-    <button class="btn btn-secondary" style="margin-top: 20px;" onclick="logoutAdmin()">ログアウト</button>
   </div>
 
 </div>
 
-<!-- Firebase SDK -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, collection, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, runTransaction, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+<script>
+  // フォーム送信時の処理
+  document.getElementById('reservation-form').addEventListener('submit', function(e) {
+    e.preventDefault(); // ページリロードを防ぐ
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyABUrjbf-tm5sw3jjkoFz0WbOJmCiDWZNk",
-    authDomain: "vr-cultural-fest.firebaseapp.com",
-    projectId: "vr-cultural-fest",
-    storageBucket: "vr-cultural-fest.firebasestorage.app",
-    messagingSenderId: "1051414493452",
-    appId: "1:1051414493452:web:3eb550ebcaa20c2a797129",
-    measurementId: "G-QVNGNRDTHV"
-  };
+    // 入力値の取得
+    const studentId = document.getElementById('student-id').value;
+    const studentName = document.getElementById('student-name').value;
+    const timeSlot = document.getElementById('time-slot').value;
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+    // QRコード生成用のダミーAPI（学籍番号＋時間帯でQRコード用URLを作成）
+    const qrData = encodeURIComponent(`ID:${studentId}_NAME:${studentName}_TIME:${timeSlot}`);
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${qrData}`;
 
-  const timeSlots = ["10:00 - 10:10", "10:10 - 10:20", "10:20 - 10:30", "10:30 - 10:40", "10:40 - 10:50", "10:50 - 11:00"];
-  const MAX_CAPACITY = 2;
-  const ADMIN_PASSWORD = "admin1234";
+    // 完了画面にデータをセット
+    document.getElementById('qr-image').src = qrUrl;
+    document.getElementById('display-id').textContent = `学籍番号: ${studentId}`;
+    document.getElementById('display-info').textContent = `${studentName} 様 / ${timeSlot}`;
 
-  let currentDay = "1日目";
-  let currentAdminDay = "1日目";
-  let selectedSlotTime = "";
-  let currentBookingData = null;
-  let html5QrcodeScanner = null;
-
-  window.showScreen = function(screenId) {
-    if (html5QrcodeScanner) {
-      stopScanner();
-    }
-    document.querySelectorAll('.container > div').forEach(div => div.classList.add('hidden'));
-    document.getElementById(screenId).classList.remove('hidden');
-    if(screenId === 'screen-slots') loadSlots();
-    if(screenId === 'screen-admin') loadAdminData();
-  };
-
-  window.switchDay = function(day) {
-    currentDay = day;
-    document.getElementById('tab-day1').classList.toggle('active', day === '1日目');
-    document.getElementById('tab-day2').classList.toggle('active', day === '2日目');
-    loadSlots();
-  };
-
-  window.switchAdminDay = function(day) {
-    currentAdminDay = day;
-    document.getElementById('admin-tab-day1').classList.toggle('active', day === '1日目');
-    document.getElementById('admin-tab-day2').classList.toggle('active', day === '2日目');
-    loadAdminData();
-  };
-
-  async function loadSlots() {
-    const listEl = document.getElementById('slots-list');
-    listEl.innerHTML = "<p style='text-align:center; color:var(--text-sub); font-size:13px;'>読み込み中...</p>";
-    
-    let html = "";
-    for (const time of timeSlots) {
-      const slotId = `${currentDay}_${time}`;
-      const docRef = doc(db, "slots", slotId);
-      const docSnap = await getDoc(docRef);
-      
-      let reservedCount = 0;
-      if (docSnap.exists()) {
-        reservedCount = docSnap.data().count || 0;
-      }
-
-      const isFull = reservedCount >= MAX_CAPACITY;
-      const remaining = MAX_CAPACITY - reservedCount;
-
-      let badgeHtml = `<span class="badge badge-success">残り ${remaining} 席</span>`;
-      if (remaining === 1) badgeHtml = `<span class="badge badge-warning">残り 1 席</span>`;
-      if (isFull) badgeHtml = `<span class="badge badge-full">満席</span>`;
-
-      html += `
-        <div class="slot-card ${isFull ? 'full' : ''}">
-          <div>
-            <div class="slot-time">${time}</div>
-            ${badgeHtml}
-          </div>
-          <button class="btn ${isFull ? '' : 'btn-accent'}" style="width: auto; padding: 6px 14px; margin:0; font-size:12px;" 
-            ${isFull ? 'disabled' : ''} onclick="selectSlot('${time}')">
-            ${isFull ? '満席' : '選択'}
-          </button>
-        </div>
-      `;
-    }
-    listEl.innerHTML = html;
-  }
-
-  window.selectSlot = function(time) {
-    selectedSlotTime = time;
-    document.getElementById('selected-slot-info').innerText = `${currentDay} ${time}`;
-    showScreen('screen-form');
-  };
-
-  window.submitBooking = async function(e) {
-    e.preventDefault();
-    const name = document.getElementById('input-name').value;
-    const studentId = document.getElementById('input-student-id').value;
-    const count = parseInt(document.getElementById('input-count').value);
-
-    const slotId = `${currentDay}_${selectedSlotTime}`;
-    const slotRef = doc(db, "slots", slotId);
-    const bookingId = "VR-" + Math.floor(1000 + Math.random() * 9000);
-
-    try {
-      await runTransaction(db, async (transaction) => {
-        const slotDoc = await transaction.get(slotRef);
-        let currentCount = 0;
-        if (slotDoc.exists()) {
-          currentCount = slotDoc.data().count || 0;
-        }
-
-        if (currentCount + count > MAX_CAPACITY) {
-          throw "申し訳ありません。タッチの差で満席となりました。別の枠を選択してください。";
-        }
-
-        transaction.set(slotRef, { count: currentCount + count }, { merge: true });
-
-        const bookingRef = doc(db, "bookings", bookingId);
-        const bookingData = {
-          bookingId: bookingId,
-          day: currentDay,
-          time: selectedSlotTime,
-          name: name,
-          studentId: studentId,
-          count: count,
-          checkedIn: false,
-          createdAt: new Date()
-        };
-        transaction.set(bookingRef, bookingData);
-        currentBookingData = bookingData;
-      });
-
-      renderTicket(currentBookingData);
-      showScreen('screen-ticket');
-    } catch (err) {
-      alert(err);
-      showScreen('screen-slots');
-    }
-  };
-
-  function renderTicket(data) {
-    currentBookingData = data;
-    document.getElementById('ticket-id-display').innerText = data.bookingId;
-
-    // QRコード生成
-    const qrcodeEl = document.getElementById("qrcode");
-    qrcodeEl.innerHTML = "";
-    new QRCode(qrcodeEl, {
-      text: data.bookingId,
-      width: 140,
-      height: 140
-    });
-
-    document.getElementById('ticket-content').innerHTML = `
-      <div class="ticket-info-item"><span>日時</span><strong>${data.day} ${data.time}</strong></div>
-      <div class="ticket-info-item"><span>お名前</span><strong>${data.name} 様</strong></div>
-      <div class="ticket-info-item"><span>学籍番号</span><strong>${data.studentId}</strong></div>
-      <div class="ticket-info-item"><span>人数</span><strong>${data.count} 名</strong></div>
-      <div class="ticket-info-item"><span>状態</span><strong style="color:${data.checkedIn ? 'var(--accent)' : 'var(--badge-amber-text)'}">${data.checkedIn ? '受付済み' : '未受付'}</strong></div>
-    `;
-  }
-
-  window.loginBooking = async function(e) {
-    e.preventDefault();
-    const studentId = document.getElementById('login-student-id').value;
-    const bookingId = document.getElementById('login-booking-id').value;
-
-    const bookingRef = doc(db, "bookings", bookingId);
-    const docSnap = await getDoc(bookingRef);
-
-    if (docSnap.exists() && docSnap.data().studentId === studentId) {
-      renderTicket(docSnap.data());
-      showScreen('screen-ticket');
-    } else {
-      alert("該当する予約が見つかりません。入力内容をご確認ください。");
-    }
-  };
-
-  window.cancelBooking = async function() {
-    if (!currentBookingData) return;
-    if (!confirm("本当にこの予約をキャンセルしますか？")) return;
-
-    const { bookingId, day, time, count } = currentBookingData;
-    const slotId = `${day}_${time}`;
-    const slotRef = doc(db, "slots", slotId);
-    const bookingRef = doc(db, "bookings", bookingId);
-
-    try {
-      await runTransaction(db, async (transaction) => {
-        const slotDoc = await transaction.get(slotRef);
-        if (slotDoc.exists()) {
-          const currentCount = slotDoc.data().count || 0;
-          const newCount = Math.max(0, currentCount - count);
-          transaction.update(slotRef, { count: newCount });
-        }
-        transaction.delete(bookingRef);
-      });
-
-      alert("予約をキャンセルしました。");
-      currentBookingData = null;
-      showScreen('screen-top');
-    } catch (err) {
-      alert("キャンセルの処理に失敗しました: " + err);
-    }
-  };
-
-  window.adminLogin = function(e) {
-    e.preventDefault();
-    const inputPass = document.getElementById('admin-password').value;
-    if (inputPass === ADMIN_PASSWORD) {
-      document.getElementById('admin-password').value = "";
-      showScreen('screen-admin');
-    } else {
-      alert("パスワードが正しくありません。");
-    }
-  };
-
-  window.logoutAdmin = function() {
-    stopScanner();
-    showScreen('screen-top');
-  };
-
-  async function loadAdminData() {
-    const listEl = document.getElementById('admin-list');
-    listEl.innerHTML = "<p style='text-align:center; color:var(--text-sub); font-size:13px;'>読み込み中...</p>";
-
-    const q = query(collection(db, "bookings"), where("day", "==", currentAdminDay));
-    const querySnapshot = await getDocs(q);
-
-    if (querySnapshot.empty) {
-      listEl.innerHTML = "<p style='text-align:center; color:var(--text-sub); font-size:13px;'>予約データがありません。</p>";
-      return;
-    }
-
-    let bookingsByTime = {};
-    querySnapshot.forEach((doc) => {
-      const data = doc.data();
-      if (!bookingsByTime[data.time]) bookingsByTime[data.time] = [];
-      bookingsByTime[data.time].push(data);
-    });
-
-    let html = "";
-    for (const time of timeSlots) {
-      html += `<div style="font-weight:700; font-size:13px; margin-top:16px; margin-bottom:8px; border-bottom:1px solid var(--border); padding-bottom:4px; color:var(--text-sub);">${time}</div>`;
-      const list = bookingsByTime[time] || [];
-      if (list.length === 0) {
-        html += `<p style="color:var(--text-muted); font-size:12px; margin:4px 0 12px;">予約なし</p>`;
-      } else {
-        list.forEach(b => {
-          html += `
-            <div style="background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:12px; margin-bottom:8px;">
-              <div style="display:flex; justify-content:space-between;">
-                <strong style="font-size:14px; color:var(--text-main);">${b.name} (${b.count}名)</strong>
-                <small style="color:var(--text-sub); font-family:monospace;">${b.bookingId}</small>
-              </div>
-              <div style="font-size:12px; color:var(--text-sub); margin-top:2px;">学籍番号: ${b.studentId}</div>
-              <button class="btn ${b.checkedIn ? 'btn-secondary' : 'btn-accent'}" 
-                style="margin-top:8px; margin-bottom:0; padding:6px; font-size:12px;" 
-                onclick="toggleCheckIn('${b.bookingId}', ${!b.checkedIn})">
-                ${b.checkedIn ? '✓ 受付済み (解除)' : '入場受付を行う'}
-              </button>
-            </div>
-          `;
-        });
-      }
-    }
-    listEl.innerHTML = html;
-  }
-
-  window.toggleCheckIn = async function(bookingId, newStatus) {
-    const bookingRef = doc(db, "bookings", bookingId);
-    await updateDoc(bookingRef, { checkedIn: newStatus });
-    loadAdminData();
-  };
-
-  /* --- QRコードカメラ読み取り処理 --- */
-  window.toggleScanner = function() {
-    const readerEl = document.getElementById('reader');
-    if (readerEl.classList.contains('hidden')) {
-      readerEl.classList.remove('hidden');
-      document.getElementById('scan-toggle-btn').innerText = "✕ カメラを閉じる";
-      startScanner();
-    } else {
-      stopScanner();
-    }
-  };
-
-  function startScanner() {
-    html5QrcodeScanner = new Html5Qrcode("reader");
-    html5QrcodeScanner.start(
-      { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 200, height: 200 } },
-      async (decodedText) => {
-        // QRスキャン成功時
-        const bookingId = decodedText.trim();
-        const bookingRef = doc(db, "bookings", bookingId);
-        const docSnap = await getDoc(bookingRef);
-
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          if (data.checkedIn) {
-            alert(`【確認】${data.name} 様 (${data.bookingId}) は既に受付済みです。`);
-          } else {
-            await updateDoc(bookingRef, { checkedIn: true });
-            alert(`【受付完了】\nお名前: ${data.name} 様\n人数: ${data.count}名\n時間: ${data.day} ${data.time}`);
-            loadAdminData();
-          }
-        } else {
-          alert(`エラー: 予約ID「${bookingId}」が見つかりませんでした。`);
-        }
-      },
-      (errorMessage) => {
-        // スキャン試行中のエラーログは無視
-      }
-    ).catch(err => {
-      alert("カメラの起動に失敗しました。カメラのアクセス許可を確認してください。");
-      stopScanner();
-    });
-  }
-
-  function stopScanner() {
-    if (html5QrcodeScanner) {
-      html5QrcodeScanner.stop().then(() => {
-        html5QrcodeScanner.clear();
-        html5QrcodeScanner = null;
-      }).catch(err => console.error(err));
-    }
-    document.getElementById('reader').classList.add('hidden');
-    document.getElementById('scan-toggle-btn').innerText = "📷 QRコードをスキャンして受付";
-  }
+    // 画面の切り替え
+    document.getElementById('form-screen').style.display = 'none';
+    document.getElementById('completion-screen').style.display = 'block';
+  });
 </script>
+
 </body>
 </html>
